@@ -3,6 +3,7 @@ import { schema, OutputType } from "./send_POST.schema";
 import superjson from 'superjson';
 import { sendTelegramNotification } from "../../helpers/sendTelegramNotification";
 import { sendPushNotification } from "../../helpers/sendPushNotification";
+import { relayChatPushToAp } from "../../helpers/relayChatPushToAp";
 
 export async function handle(request: Request) {
   // Handle OPTIONS preflight request
@@ -50,6 +51,15 @@ export async function handle(request: Request) {
           message: input.content,
         }).catch(error => {
           console.error('Failed to send push notification:', error);
+        });
+
+        // Nayvo Super Admin app: relayed through the Australia Post app, which
+        // holds that app's device list. No-op until configured; never throws.
+        void relayChatPushToAp({
+          chatId: chat.id,
+          message: input.content,
+          shopName: chat.shopName,
+          shopDomain: chat.shopDomain,
         });
       } catch (error) {
         // Log error but don't break the message sending flow
